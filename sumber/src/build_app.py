@@ -77,9 +77,14 @@ open('sw.js','w').write(f'''const V='ja-{ver}',SHELL={json.dumps(shell)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ja-')&&x!==V&&x!=='ja-audio-af').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
-const nama=u.pathname.endsWith('.mp3')?'ja-audio-af':V;
-e.respondWith(caches.open(nama).then(async c=>(await c.match(r))||fetch(r).then(x=>{{if(x.status===200)c.put(r,x.clone());return x}})))}});
+const video=u.pathname.endsWith('.mp4'),nama=video||u.pathname.endsWith('.mp3')?'ja-audio-af':V;
+e.respondWith(caches.open(nama).then(async c=>{{let x=await c.match(u.pathname);if(!x&&!video)x=await c.match(r);if(!x){{x=await fetch(video?u.pathname:r);if(x.status===200)await c.put(video?u.pathname:r,x.clone())}}
+const g=video&&x.status===200&&/bytes=(\\d*)-(\\d*)/.exec(r.headers.get('range')||'');if(!g)return x;
+const d=await x.arrayBuffer(),a=+g[1]||0,z=g[2]?Math.min(+g[2],d.byteLength-1):d.byteLength-1;
+return new Response(d.slice(a,z+1),{{status:206,headers:{{'Content-Type':'video/mp4','Content-Range':`bytes ${{a}}-${{z}}/${{d.byteLength}}`,'Content-Length':z-a+1,'Accept-Ranges':'bytes'}}}})}}))}});
 ''')
+os.makedirs('video',exist_ok=True)
+shutil.copy('/home/claude/v2/video/Tutorial-Jendela-Amma.mp4','video/panduan-1.mp4');shutil.copy('/home/claude/v2/video/sampul.jpg','video/sampul.jpg')
 open('PASANG.txt','w').write('''Jendela Amma - cara menayangkan dan memasang
 
 1. Unggah SELURUH isi folder ini ke satu alamat HTTPS, misalnya folder /jendela-amma/ di situs Anda
