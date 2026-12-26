@@ -235,7 +235,9 @@ function jadwal(tgl){const y=tgl.getFullYear(),m=tgl.getMonth()+1,d=tgl.getDate(
 const jm=t=>String(t.getHours()).padStart(2,'0')+'.'+String(t.getMinutes()).padStart(2,'0');
 const tambah=(t,n)=>new Date(t.getFullYear(),t.getMonth(),t.getDate()+n);
 function berikut(){const n=new Date;return [...jadwal(n),...jadwal(tambah(n,1))].find(x=>x.nama!=='Terbit'&&x.t>n)}
-const hijri=(t,o)=>{try{return new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura',o).format(new Date(t.getFullYear(),t.getMonth(),t.getDate()+set.adj,12))}catch(e){return ''}};
+const BULAN_H=['Muharam','Safar','Rabiulawal','Rabiulakhir','Jumadilawal','Jumadilakhir','Rajab','Syakban','Ramadan','Syawal','Zulkaidah','Zulhijah'];
+const hijri=(t,o)=>{try{const p={};new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(t.getFullYear(),t.getMonth(),t.getDate()+set.adj,12)).forEach(x=>p[x.type]=x.value);
+ return o.month?`${p.day} ${BULAN_H[p.month-1]} ${parseInt(p.year)} H`:p.day}catch(e){return ''}};
 /* target hafalan */
 function sasaran(){const sisa=[];S.forEach(s=>s.ayat.forEach((_,i)=>{if(!hafal[s.n+':'+(i+1)])sisa.push([s,i+1])}));
  if(!sisa.length)return{teks:'Alhamdulillah, seluruh Juz 30 sudah ditandai hafal. Jaga dengan murajaah.'};
